@@ -11,6 +11,7 @@
 #                    when the repo belongs to an organization)
 #   GH_TOKEN       - GitHub token (for gh CLI)
 #   UPLOAD_JOBS    - max concurrent uploads (default: 4)
+#   PUSH_TAG       - push the release tag to atomgit (default: true)
 
 set -euo pipefail
 
@@ -22,9 +23,14 @@ set -euo pipefail
 : "${GH_TOKEN:?GH_TOKEN is required}"
 ATOMGIT_USER="${ATOMGIT_USER:-$OWNER}"
 UPLOAD_JOBS="${UPLOAD_JOBS:-4}"
+PUSH_TAG="${PUSH_TAG:-true}"
 GITHUB_STEP_SUMMARY="${GITHUB_STEP_SUMMARY:-}"
 if ! [[ "$UPLOAD_JOBS" =~ ^[1-9][0-9]*$ ]]; then
   echo "UPLOAD_JOBS must be a positive integer." >&2
+  exit 1
+fi
+if [[ "$PUSH_TAG" != "true" && "$PUSH_TAG" != "false" ]]; then
+  echo "PUSH_TAG must be true or false." >&2
   exit 1
 fi
 
@@ -41,13 +47,15 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Push tag to atomgit first.
-# ATOMGIT_USER is the HTTP push username, which may differ from OWNER when
-# the repository belongs to an organization.
-echo "Pushing tag ${TAG} to atomgit ..."
-git push --force \
-  "https://${ATOMGIT_USER}:${ATOMGIT_TOKEN}@atomgit.com/${OWNER}/${REPO}.git" \
-  "refs/tags/${TAG}:refs/tags/${TAG}"
+if [[ "$PUSH_TAG" == "true" ]]; then
+  # Push tag to atomgit first.
+  # ATOMGIT_USER is the HTTP push username, which may differ from OWNER when
+  # the repository belongs to an organization.
+  echo "Pushing tag ${TAG} to atomgit ..."
+  git push --force \
+    "https://${ATOMGIT_USER}:${ATOMGIT_TOKEN}@atomgit.com/${OWNER}/${REPO}.git" \
+    "refs/tags/${TAG}:refs/tags/${TAG}"
+fi
 
 # Get release notes from GitHub
 BODY=$(gh release view "$TAG" --json body -q .body)

@@ -21,6 +21,10 @@ inputs:
     description: 'Max concurrent asset uploads'
     required: false
     default: '4'
+  push_tag:
+    description: 'Push the release tag to AtomGit before syncing the release'
+    required: false
+    default: 'true'
 
 runs:
   using: 'composite'
@@ -33,6 +37,7 @@ runs:
         ATOMGIT_TOKEN: ${{ inputs.atomgit_token }}
         ATOMGIT_USER: ${{ inputs.atomgit_user }}
         UPLOAD_JOBS: ${{ inputs.upload_jobs }}
+        PUSH_TAG: ${{ inputs.push_tag }}
         TAG: ${{ inputs.tag }}
         OWNER: ${{ inputs.owner }}
         REPO: ${{ inputs.repo }}
