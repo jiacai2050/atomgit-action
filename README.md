@@ -24,10 +24,11 @@
 | `atomgit_token` | 是 | | atomgit API token |
 | `atomgit_user` | 否 | 与 `owner` 相同 | git push 用的用户名。仓库属于组织时需要单独指定 |
 | `upload_jobs` | 否 | `4` | 并发上传数 |
+| `push_tag` | 否 | `true` | 是否先通过 git 推送 tag；镜像仓库无法推 tag 时设为 `false` |
 
 ## 执行流程
 
-1. 通过 git 推送 tag 到 atomgit
+1. `push_tag` 为 `true` 时，通过 git 推送 tag 到 atomgit
 2. 创建或更新 release，同步 GitHub 的 release 描述
 3. 将 atomgit release 地址和成功上传的附件写入 GitHub Actions job summary
 4. 从 GitHub 下载 release 附件
